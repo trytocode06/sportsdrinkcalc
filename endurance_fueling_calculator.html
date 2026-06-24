@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GW Endurance Fueling Calculator</title>
+    <!-- Tailwind CSS for modern utility-first styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Tailwind Configuration for theme colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            orange: '#FF5722',
+                            teal: '#00BFA5',
+                            dark: '#121824',
+                            card: '#1E293B',
+                            border: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter for clean typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0F172A;
+        }
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121824;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF5722;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased">
+
+    <!-- Header Section -->
+    <header class="border-b border-brand-border bg-brand-dark/80 backdrop-blur sticky top-0 z-50 px-4 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-orange text-white p-2.5 rounded-xl shadow-lg shadow-brand-orange/20">
+                    <!-- Sports Water Bottle Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        GW <span class="text-brand-orange">Endurance</span> Fueling
+                    </h1>
+                    <p class="text-xs text-slate-400">Science-backed homemade athletic hydration & gut training</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-teal animate-pulse"></span>
+                <span id="active-ratio-badge">1:1 Glucose-to-Fructose Formula</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Side: Inputs & Adjustments (lg:col-span-5) -->
+        <section class="lg:col-span-5 space-y-6">
+            <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-xl">
+                <h2 class="text-lg font-bold mb-5 flex items-center gap-2 text-white">
+                    <svg class="w-5 h-5 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Your Plan Inputs
+                </h2>
+
+                <form id="calculator-form" class="space-y-5" onsubmit="event.preventDefault();">
+                    
+                    <!-- Duration Input (Hours and Minutes) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Duration of Session</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Hours -->
+                            <div class="relative">
+                                <span class="absolute right-3 top-3.5 text-xs font-semibold text-slate-500">hours</span>
+                                <input type="number" id="input-hours" min="0" max="24" value="2" 
+                                       class="w-full bg-brand-dark border border-brand-border rounded-xl py-3 pl-4 pr-14 text-white text-lg font-bold focus:outline-none focus:border-brand-orange transition-colors">
+                            </div>
+                            <!-- Minutes -->
+                            <div class="relative">
+                                <span class="absolute right-3 top-3.5 text-xs font-semibold text-slate-500">mins</span>
+                                <input type="number" id="input-minutes" min="0" max="59" value="40" 
+                                       class="w-full bg-brand-dark border border-brand-border rounded-xl py-3 pl-4 pr-12 text-white text-lg font-bold focus:outline-none focus:border-brand-orange transition-colors">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row: Body Weight & Weather Temp -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Body Weight -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-300 mb-2">Body Weight</label>
+                            <div class="relative flex items-center bg-brand-dark border border-brand-border rounded-xl p-1">
+                                <input type="number" id="input-weight" min="10" max="250" value="72" 
+                                       class="w-full bg-transparent text-white text-lg font-bold py-2 px-3 focus:outline-none">
+                                <div class="flex bg-slate-800 rounded-lg p-0.5">
+                                    <button type="button" id="btn-weight-kg" class="px-2 py-1 text-xs font-bold rounded bg-brand-orange text-white transition-all">kg</button>
+                                    <button type="button" id="btn-weight-lbs" class="px-2 py-1 text-xs font-bold rounded text-slate-400 hover:text-white transition-all">lbs</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weather Temperature -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-300 mb-2">Weather Temperature</label>
+                            <div class="relative flex items-center bg-brand-dark border border-brand-border rounded-xl p-1">
+                                <input type="number" id="input-temp" min="-40" max="120" value="15" 
+                                       class="w-full bg-transparent text-white text-lg font-bold py-2 px-3 focus:outline-none">
+                                <div class="flex bg-slate-800 rounded-lg p-0.5">
+                                    <button type="button" id="btn-temp-c" class="px-2 py-1 text-xs font-bold rounded bg-brand-orange text-white transition-all">°C</button>
+                                    <button type="button" id="btn-temp-f" class="px-2 py-1 text-xs font-bold rounded text-slate-400 hover:text-white transition-all">°F</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Heart Rate Zone Selection -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-semibold text-slate-300">Avg Heart Rate Zone</label>
+                            <button type="button" id="btn-toggle-calc" class="text-xs text-brand-teal hover:underline flex items-center gap-1 font-semibold">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                Zone Finder Helper
+                            </button>
+                        </div>
+                        <select id="input-hr-zone" 
+                                class="w-full bg-brand-dark border border-brand-border rounded-xl py-3 px-4 text-white font-medium focus:outline-none focus:border-brand-orange transition-colors cursor-pointer">
+                            <option value="zone1">Zone 1 (50-60% of Max) - Easy / Active Recovery</option>
+                            <option value="zone2">Zone 2 (60-70% of Max) - Aerobic / Endurance Base</option>
+                            <option value="zone3">Zone 3 (70-80% of Max) - Tempo / Threshold</option>
+                            <option value="zone4" selected>Zone 4 (80-90% of Max) - Anaerobic Capacity</option>
+                            <option value="zone5">Zone 5 (90-100% of Max) - Peak VO2 Max Effort</option>
+                        </select>
+                    </div>
+
+                    <!-- Embedded HR Zone Side Calculator -->
+                    <div id="hr-calc-accordion" class="hidden bg-slate-800/60 border border-slate-700/50 rounded-xl p-4 space-y-4 transition-all duration-300">
+                        <h4 class="text-xs font-bold text-slate-200 tracking-wider uppercase">BPM-to-Zone Converter Helper</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Your Age</label>
+                                <input type="number" id="hr-calc-age" value="30" min="5" max="100" class="w-full bg-brand-dark border border-slate-700 rounded-lg p-2 text-white font-bold text-sm focus:outline-none focus:border-brand-orange">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Workout Avg HR (BPM)</label>
+                                <input type="number" id="hr-calc-bpm" value="155" min="40" max="220" class="w-full bg-brand-dark border border-slate-700 rounded-lg p-2 text-white font-bold text-sm focus:outline-none focus:border-brand-orange">
+                            </div>
+                        </div>
+                        <div class="p-3 bg-brand-dark/80 rounded-lg flex justify-between items-center text-xs">
+                            <div>
+                                <span class="text-slate-400 block">Est. Max HR: <strong id="hr-calc-max-val" class="text-white">187 BPM</strong></span>
+                                <span class="text-slate-400 block">Current Effort: <strong id="hr-calc-pct-val" class="text-brand-orange">83%</strong></span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-400 block">Detected Effort:</span>
+                                <span id="hr-calc-zone-badge" class="font-bold text-brand-teal">Zone 4</span>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-hr-calc-apply" class="w-full bg-brand-teal/20 text-brand-teal hover:bg-brand-teal hover:text-slate-900 font-bold text-xs py-2 rounded-lg transition-colors">
+                            Apply Detected Zone to Fueling Strategy
+                        </button>
+                    </div>
+
+                    <!-- GI Training Level Dropdown -->
+                    <div>
+                        <label for="input-gi-level" class="block text-sm font-semibold text-slate-300 mb-2">GI Training Level</label>
+                        <select id="input-gi-level" 
+                                class="w-full bg-brand-dark border border-brand-border rounded-xl py-3 px-4 text-white font-medium focus:outline-none focus:border-brand-orange transition-colors cursor-pointer">
+                            <option value="60">Not GI Trained (60g Carbs/hr)</option>
+                            <option value="80">Moderately GI Trained (80g Carbs/hr)</option>
+                            <option value="105" selected>Well GI Trained (105g Carbs/hr)</option>
+                            <option value="120">High Carb Machine (120g Carbs/hr)</option>
+                        </select>
+                    </div>
+
+                    <!-- Glucose to Fructose Ratio Selector -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Glucose to Fructose Ratio</label>
+                        <div class="grid grid-cols-3 gap-2 bg-brand-dark p-1 rounded-xl border border-brand-border">
+                            <button type="button" id="btn-ratio-1-1" class="py-2.5 text-sm font-bold rounded-lg bg-brand-orange text-white transition-all">1:1</button>
+                            <button type="button" id="btn-ratio-2-1" class="py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all">2:1</button>
+                            <button type="button" id="btn-ratio-1-08" class="py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all">1:0.8</button>
+                        </div>
+                    </div>
+
+                    <!-- Toggle for Custom Override -->
+                    <div class="border-t border-brand-border pt-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm font-semibold text-slate-300 block">Custom Carb Target</span>
+                                <span class="text-xs text-slate-400">Override default based on level</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-override" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:width-5 after:transition-all peer-checked:bg-brand-orange"></div>
+                            </label>
+                        </div>
+                        
+                        <!-- Custom Target Input Field -->
+                        <div id="custom-target-container" class="mt-3 hidden">
+                            <div class="relative">
+                                <span class="absolute right-3 top-3 text-sm font-semibold text-slate-500">g/hr</span>
+                                <input type="number" id="input-custom-carbs" min="20" max="150" value="105" 
+                                       class="w-full bg-brand-dark border border-brand-border rounded-xl py-2 px-4 text-white font-bold focus:outline-none focus:border-brand-orange transition-colors">
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Scientific Fact Display (Updates dynamically based on selected ratio) -->
+            <div id="ratio-explanation-card" class="bg-brand-card/50 border border-brand-border rounded-2xl p-6 transition-all duration-300">
+                <!-- Injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Right Side: Outputs & Schedule (lg:col-span-7) -->
+        <section class="lg:col-span-7 space-y-6">
+            
+            <!-- Summary Nutrition HUD / Recipe Card -->
+            <div class="bg-brand-card border-2 border-brand-orange rounded-3xl p-6 shadow-2xl relative overflow-hidden">
+                <div id="ratio-badge-card" class="absolute top-0 right-0 bg-brand-orange text-white text-xs uppercase font-extrabold px-4 py-1.5 rounded-bl-xl tracking-wider">
+                    Ratio: 1:1 (Sucrose)
+                </div>
+                
+                <h2 class="text-xl font-black mb-1 text-white">Your Custom Recipe</h2>
+                <p class="text-xs text-slate-400 mb-6">Optimized hydration targets adjusted for weight, effort, and weather conditions:</p>
+
+                <!-- 3 Primary Recipe Columns -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- Water -->
+                    <div class="bg-brand-dark/60 border border-slate-700/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+                        <span class="text-slate-400 text-xs font-semibold mb-1">Water Amount</span>
+                        <span id="output-water-l" class="text-2xl font-black text-brand-teal">0.8 L</span>
+                        <span id="output-water-oz" class="text-xs text-slate-400 mt-1">27 fl oz</span>
+                    </div>
+
+                    <!-- Carbohydrates -->
+                    <div class="bg-brand-dark/60 border border-slate-700/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+                        <span id="output-carb-label" class="text-slate-400 text-xs font-semibold mb-1">Table Sugar (Carbs)</span>
+                        <span id="output-sugar" class="text-2xl font-black text-white">280 g</span>
+                        <span id="output-sugar-tbsp" class="text-xs text-slate-400 mt-1">~14.0 tbsp</span>
+                    </div>
+
+                    <!-- Table Salt -->
+                    <div class="bg-brand-dark/60 border border-slate-700/50 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+                        <span class="text-slate-400 text-xs font-semibold mb-1">Electrolyte Salt</span>
+                        <span id="output-salt" class="text-2xl font-black text-brand-orange">2.8 g</span>
+                        <span id="output-salt-tsp" class="text-xs text-slate-400 mt-1">~0.5 tsp</span>
+                    </div>
+                </div>
+
+                <!-- Savings HUD Panel -->
+                <div class="border-t border-brand-border/60 pt-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="text-center sm:text-left">
+                        <span class="text-slate-400 text-xs block">Estimated Recipe Cost</span>
+                        <span id="output-cost" class="text-lg font-bold text-emerald-400">$0.70</span>
+                    </div>
+                    <div class="bg-brand-teal/10 text-brand-teal border border-brand-teal/20 px-4 py-2 rounded-xl text-xs font-bold text-center">
+                        🎉 You Save <span id="output-savings" class="font-extrabold">$21.30</span> vs. commercial alternatives!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Playbook / Hour-By-Hour Timeline -->
+            <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-xl">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-white">
+                    <svg class="w-5 h-5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Fueling & Hydration Schedule
+                </h2>
+                
+                <div class="space-y-4 relative before:absolute before:bottom-2 before:top-2 before:left-4 before:w-0.5 before:bg-brand-border">
+                    <!-- Dynamic Timelines will be injected here via JavaScript -->
+                    <div id="timeline-container" class="space-y-4">
+                        <!-- Filled in dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border bg-brand-dark/40 py-6 text-center text-xs text-slate-500 mt-12">
+        <p>© 2026 GW Sports Fueling. Inspired by Göran Winblad and Elite Ultramarathoners.</p>
+        <p class="mt-1">Designed for extreme endurance performance & gut comfort.</p>
+    </footer>
+
+    <!-- Calculator Logic -->
+    <script>
+        // DOM Input Elements
+        const inputHours = document.getElementById('input-hours');
+        const inputMinutes = document.getElementById('input-minutes');
+        const inputWeight = document.getElementById('input-weight');
+        const inputTemp = document.getElementById('input-temp');
+        const inputHrZone = document.getElementById('input-hr-zone');
+        const inputGiLevel = document.getElementById('input-gi-level');
+        const toggleOverride = document.getElementById('toggle-override');
+        const customTargetContainer = document.getElementById('custom-target-container');
+        const inputCustomCarbs = document.getElementById('input-custom-carbs');
+
+        // Button/Toggle Elements
+        const btnWeightKg = document.getElementById('btn-weight-kg');
+        const btnWeightLbs = document.getElementById('btn-weight-lbs');
+        const btnTempC = document.getElementById('btn-temp-c');
+        const btnTempF = document.getElementById('btn-temp-f');
+        const btnRatio11 = document.getElementById('btn-ratio-1-1');
+        const btnRatio21 = document.getElementById('btn-ratio-2-1');
+        const btnRatio108 = document.getElementById('btn-ratio-1-08');
+
+        // Accordion HR Calculator Elements
+        const btnToggleCalc = document.getElementById('btn-toggle-calc');
+        const hrCalcAccordion = document.getElementById('hr-calc-accordion');
+        const hrCalcAge = document.getElementById('hr-calc-age');
+        const hrCalcBpm = document.getElementById('hr-calc-bpm');
+        const hrCalcMaxVal = document.getElementById('hr-calc-max-val');
+        const hrCalcPctVal = document.getElementById('hr-calc-pct-val');
+        const hrCalcZoneBadge = document.getElementById('hr-calc-zone-badge');
+        const btnHrCalcApply = document.getElementById('btn-hr-calc-apply');
+
+        // Output Elements
+        const outputWaterL = document.getElementById('output-water-l');
+        const outputWaterOz = document.getElementById('output-water-oz');
+        const outputCarbLabel = document.getElementById('output-carb-label');
+        const outputSugar = document.getElementById('output-sugar');
+        const outputSugarTbsp = document.getElementById('output-sugar-tbsp');
+        const outputSalt = document.getElementById('output-salt');
+        const outputSaltTsp = document.getElementById('output-salt-tsp');
+        const outputCost = document.getElementById('output-cost');
+        const outputSavings = document.getElementById('output-savings');
+        const timelineContainer = document.getElementById('timeline-container');
+        
+        const activeRatioBadge = document.getElementById('active-ratio-badge');
+        const ratioBadgeCard = document.getElementById('ratio-badge-card');
+        const ratioExplanationCard = document.getElementById('ratio-explanation-card');
+
+        // Application State
+        let state = {
+            weightUnit: 'kg',   // 'kg' | 'lbs'
+            weightValue: 72,
+            tempUnit: 'C',      // 'C' | 'F'
+            tempValue: 15,
+            g2fRatio: '1:1',    // '1:1' | '2:1' | '1:0.8'
+            detectedZoneKey: 'zone4'
+        };
+
+        // Scientific Fact Explanations for each Ratio
+        const ratioExplanations = {
+            '1:1': {
+                title: "Why 1:1? (Table Sugar / Sucrose)",
+                badge: "Homemade Best-Seller",
+                text: "Table sugar (sucrose) naturally splits into a 1:1 glucose-to-fructose ratio. It uses both SGLT1 (glucose) and GLUT5 (fructose) gut transporters simultaneously, avoiding digestive bottlenecks. It's extremely cheap, readily available at any grocery store, and completely eliminates the need to buy specialized, expensive carbohydrate powders.",
+                source: "Göran Winblad's Preferred Budget Ratio"
+            },
+            '2:1': {
+                title: "Why 2:1? (Maltodextrin + Fructose)",
+                badge: "Classic Athletic Standard",
+                text: "The traditional golden standard of endurance fueling. Formulated by using 2 parts Maltodextrin (highly molecularly linked glucose) and 1 part Fructose. Relies heavily on saturating the standard SGLT1 glucose pathways (limited to ~60g/hr) while supplementing an extra ~30g/hr through fructose. Ideal for standard marathon-distance fueling efforts up to 90g/hr.",
+                source: "Traditional Sports Science Benchmark"
+            },
+            '1:0.8': {
+                title: "Why 1:0.8? (The Hydrogel Peak Ratio)",
+                badge: "Elite Modern Standard",
+                text: "The cutting-edge formula utilized by ultra-elite athletes (including Maurten and SIS Beta Fuel) to target 100g to 120g+ carbs per hour. Research indicates the human gut is capable of absorbing up to 1.2g/min of glucose and 1.0g/min of fructose. This specific 1:0.8 ratio matches maximum transporter saturation thresholds, decreasing GI distress risks when pushing the absolute limits of performance.",
+                source: "Modern Professional Elite Running Standard"
+            }
+        };
+
+        // Weight Toggle Logic
+        btnWeightKg.addEventListener('click', () => {
+            if (state.weightUnit === 'lbs') {
+                state.weightUnit = 'kg';
+                state.weightValue = Math.round(state.weightValue / 2.20462);
+                inputWeight.value = state.weightValue;
+                updateButtonStyles(btnWeightKg, btnWeightLbs);
+                calculate();
+            }
+        });
+
+        btnWeightLbs.addEventListener('click', () => {
+            if (state.weightUnit === 'kg') {
+                state.weightUnit = 'lbs';
+                state.weightValue = Math.round(state.weightValue * 2.20462);
+                inputWeight.value = state.weightValue;
+                updateButtonStyles(btnWeightLbs, btnWeightKg);
+                calculate();
+            }
+        });
+
+        inputWeight.addEventListener('input', (e) => {
+            state.weightValue = parseFloat(e.target.value) || 0;
+            calculate();
+        });
+
+        // Temp Toggle Logic
+        btnTempC.addEventListener('click', () => {
+            if (state.tempUnit === 'F') {
+                state.tempUnit = 'C';
+                state.tempValue = Math.round((state.tempValue - 32) * 5/9);
+                inputTemp.value = state.tempValue;
+                updateButtonStyles(btnTempC, btnTempF);
+                calculate();
+            }
+        });
+
+        btnTempF.addEventListener('click', () => {
+            if (state.tempUnit === 'C') {
+                state.tempUnit = 'F';
+                state.tempValue = Math.round((state.tempValue * 9/5) + 32);
+                inputTemp.value = state.tempValue;
+                updateButtonStyles(btnTempF, btnTempC);
+                calculate();
+            }
+        });
+
+        inputTemp.addEventListener('input', (e) => {
+            state.tempValue = parseFloat(e.target.value) || 0;
+            calculate();
+        });
+
+        // Ratio Selector Toggles
+        btnRatio11.addEventListener('click', () => { setRatio('1:1'); });
+        btnRatio21.addEventListener('click', () => { setRatio('2:1'); });
+        btnRatio108.addEventListener('click', () => { setRatio('1:0.8'); });
+
+        // Toggle Finder Accordion
+        btnToggleCalc.addEventListener('click', () => {
+            hrCalcAccordion.classList.toggle('hidden');
+        });
+
+        function setRatio(ratio) {
+            state.g2fRatio = ratio;
+            
+            // Reset visual active classes
+            [btnRatio11, btnRatio21, btnRatio108].forEach(btn => {
+                btn.className = "py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all";
+            });
+
+            if (ratio === '1:1') {
+                btnRatio11.className = "py-2.5 text-sm font-bold rounded-lg bg-brand-orange text-white transition-all";
+                activeRatioBadge.textContent = "1:1 Glucose-to-Fructose Formula";
+                ratioBadgeCard.textContent = "Ratio: 1:1 (Sucrose)";
+                outputCarbLabel.textContent = "Table Sugar (Carbs)";
+            } else if (ratio === '2:1') {
+                btnRatio21.className = "py-2.5 text-sm font-bold rounded-lg bg-brand-orange text-white transition-all";
+                activeRatioBadge.textContent = "2:1 Classic Sports Formula";
+                ratioBadgeCard.textContent = "Ratio: 2:1 (Malto+Fruct)";
+                outputCarbLabel.textContent = "Malto / Fructose mix";
+            } else if (ratio === '1:0.8') {
+                btnRatio108.className = "py-2.5 text-sm font-bold rounded-lg bg-brand-orange text-white transition-all";
+                activeRatioBadge.textContent = "1:0.8 Modern Ultra Formula";
+                ratioBadgeCard.textContent = "Ratio: 1:0.8 (Hydrogel style)";
+                outputCarbLabel.textContent = "Optimized Carb Blend";
+            }
+
+            renderExplanation();
+            calculate();
+        }
+
+        // Live calculations inside HR Accordion
+        function calculateHrCalculator() {
+            const age = parseInt(hrCalcAge.value) || 30;
+            const bpm = parseInt(hrCalcBpm.value) || 150;
+
+            // Tanaka Formula: 208 - (0.7 * Age)
+            const maxHr = Math.round(208 - (0.7 * age));
+            const percentOfMax = Math.round((bpm / maxHr) * 100);
+
+            hrCalcMaxVal.textContent = `${maxHr} BPM`;
+            hrCalcPctVal.textContent = `${percentOfMax}%`;
+
+            let detectedZone = 'zone1';
+            let zoneLabel = 'Zone 1';
+            let color = 'text-slate-400';
+
+            if (percentOfMax >= 90) {
+                detectedZone = 'zone5';
+                zoneLabel = 'Zone 5 (Peak)';
+                color = 'text-red-500';
+            } else if (percentOfMax >= 80) {
+                detectedZone = 'zone4';
+                zoneLabel = 'Zone 4 (Anaerobic)';
+                color = 'text-brand-orange';
+            } else if (percentOfMax >= 70) {
+                detectedZone = 'zone3';
+                zoneLabel = 'Zone 3 (Tempo)';
+                color = 'text-yellow-400';
+            } else if (percentOfMax >= 60) {
+                detectedZone = 'zone2';
+                zoneLabel = 'Zone 2 (Endurance)';
+                color = 'text-brand-teal';
+            } else {
+                detectedZone = 'zone1';
+                zoneLabel = 'Zone 1 (Easy)';
+                color = 'text-blue-400';
+            }
+
+            hrCalcZoneBadge.textContent = zoneLabel;
+            hrCalcZoneBadge.className = `font-bold ${color}`;
+            state.detectedZoneKey = detectedZone;
+        }
+
+        [hrCalcAge, hrCalcBpm].forEach(element => {
+            element.addEventListener('input', calculateHrCalculator);
+        });
+
+        btnHrCalcApply.addEventListener('click', () => {
+            inputHrZone.value = state.detectedZoneKey;
+            calculate();
+        });
+
+        function renderExplanation() {
+            const data = ratioExplanations[state.g2fRatio];
+            ratioExplanationCard.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-md font-bold text-white flex items-center gap-2">
+                        <span class="text-brand-teal">💡</span> ${data.title}
+                    </h3>
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-800 text-brand-orange border border-brand-orange/20 tracking-wide">${data.badge}</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${data.text}</p>
+                <div class="mt-3 text-[10px] text-slate-500 font-semibold italic">Source: ${data.source}</div>
+            `;
+        }
+
+        function updateButtonStyles(activeBtn, inactiveBtn) {
+            activeBtn.className = "px-2 py-1 text-xs font-bold rounded bg-brand-orange text-white transition-all";
+            inactiveBtn.className = "px-2 py-1 text-xs font-bold rounded text-slate-400 hover:text-white transition-all";
+        }
+
+        // Toggle custom override visibility
+        toggleOverride.addEventListener('change', () => {
+            if (toggleOverride.checked) {
+                customTargetContainer.classList.remove('hidden');
+                inputCustomCarbs.value = inputGiLevel.value;
+            } else {
+                customTargetContainer.classList.add('hidden');
+            }
+            calculate();
+        });
+
+        // Trigger updates on change
+        [inputHours, inputMinutes, inputHrZone, inputGiLevel, inputCustomCarbs].forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+        inputGiLevel.addEventListener('change', calculate);
+
+        function calculate() {
+            // Read inputs
+            const hours = Math.max(0, parseInt(inputHours.value) || 0);
+            const minutes = Math.min(59, Math.max(0, parseInt(inputMinutes.value) || 0));
+            
+            // Total time in hours
+            const totalTime = hours + (minutes / 60);
+
+            // Get hourly target
+            let hourlyCarbTarget = 105; // default Well GI Trained
+            if (toggleOverride.checked) {
+                hourlyCarbTarget = Math.max(0, parseInt(inputCustomCarbs.value) || 0);
+            } else {
+                hourlyCarbTarget = parseInt(inputGiLevel.value);
+            }
+
+            // Calculations based on body weight & local weather temperature:
+            const weightInKg = state.weightUnit === 'kg' ? state.weightValue : (state.weightValue / 2.20462);
+            const tempInC = state.tempUnit === 'C' ? state.tempValue : ((state.tempValue - 32) * 5/9);
+            const hrZone = inputHrZone.value;
+
+            // Fluid algorithm targeting 0.8L at anchor conditions (72kg, 15°C, HR Zone 4)
+            const baseFluidPerHour = 0.3; // anchor baseline L/hr
+            const weightFactor = weightInKg / 72;
+            const tempFactor = 1 + (tempInC - 15) * 0.02; // temperature modifier scaled around 15°C
+
+            let hrFactor = 1.0;
+            if (hrZone === 'zone1') hrFactor = 0.65;
+            else if (hrZone === 'zone2') hrFactor = 0.75;
+            else if (hrZone === 'zone3') hrFactor = 0.88;
+            else if (hrZone === 'zone4') hrFactor = 1.0;
+            else if (hrZone === 'zone5') hrFactor = 1.15;
+
+            const fluidPerHour = baseFluidPerHour * weightFactor * tempFactor * hrFactor;
+            const totalWaterLiters = totalTime * fluidPerHour;
+
+            // Electrolyte Sodium demands (tuned to exactly 2.8g at anchor fluid output of 0.8L)
+            let saltPerLiter = 3.5; // anchor base
+            if (hrZone === 'zone1') saltPerLiter = 2.0;
+            else if (hrZone === 'zone2') saltPerLiter = 2.5;
+            else if (hrZone === 'zone3') saltPerLiter = 3.0;
+            else if (hrZone === 'zone4') saltPerLiter = 3.5;
+            else if (hrZone === 'zone5') saltPerLiter = 4.0;
+
+            const totalSaltGrams = totalWaterLiters * saltPerLiter;
+
+            // Carbohydrate Calculations (tuned to exactly 280g at anchor parameters)
+            const totalSugarGrams = totalTime * hourlyCarbTarget;
+
+            // Ingredient Converters
+            const waterFlOz = totalWaterLiters * 33.814;
+            const sugarTbsp = totalSugarGrams / 20; // ~20g per standard tablespoon
+            const saltTsp = totalSaltGrams / 5.7;   // ~5.7g of table salt per teaspoon
+
+            // Cost Estimates (Table Sugar & Salt vs. Expensive commercial products)
+            let homemadeCost = totalSugarGrams * 0.0025; // extremely cheap standard cost
+            if (state.g2fRatio === '2:1' || state.g2fRatio === '1:0.8') {
+                homemadeCost = totalSugarGrams * 0.0045; // slightly higher for powder mix-ins
+            }
+            const commercialCost = (totalSugarGrams / 25) * 2.50; // assuming $2.50 per 25g gel
+            const moneySaved = Math.max(0, commercialCost - homemadeCost);
+
+            // Render Output Cards with precise fractional alignment
+            outputWaterL.textContent = `${totalWaterLiters.toFixed(1)} L`;
+            outputWaterOz.textContent = `${Math.round(waterFlOz)} fl oz`;
+            outputSugar.textContent = `${Math.round(totalSugarGrams)} g`;
+            
+            if (state.g2fRatio === '1:1') {
+                outputSugarTbsp.textContent = `~${sugarTbsp.toFixed(1)} tbsp of Sucrose`;
+            } else if (state.g2fRatio === '2:1') {
+                const malto = (totalSugarGrams * 0.67).toFixed(0);
+                const fructose = (totalSugarGrams * 0.33).toFixed(0);
+                outputSugarTbsp.textContent = `${malto}g Malto + ${fructose}g Fructose`;
+            } else {
+                const malto = (totalSugarGrams * 0.55).toFixed(0);
+                const fructose = (totalSugarGrams * 0.45).toFixed(0);
+                outputSugarTbsp.textContent = `${malto}g Malto + ${fructose}g Fructose`;
+            }
+
+            outputSalt.textContent = `${totalSaltGrams.toFixed(1)} g`;
+            outputSaltTsp.textContent = `~${saltTsp.toFixed(1)} tsp`;
+            outputCost.textContent = `$${homemadeCost.toFixed(2)}`;
+            outputSavings.textContent = `$${moneySaved.toFixed(2)}`;
+
+            // Build visual schedule/timeline
+            generateTimeline(totalTime, totalWaterLiters, totalSugarGrams);
+        }
+
+        function generateTimeline(totalTime, totalWater, totalSugar) {
+            timelineContainer.innerHTML = ''; // reset container
+
+            if (totalTime <= 0) {
+                timelineContainer.innerHTML = `
+                    <div class="text-center py-6 text-slate-500 text-sm">
+                        Increase duration above to generate your active schedule.
+                    </div>
+                `;
+                return;
+            }
+
+            // Always add a pre-start action card
+            addTimelineCard(
+                "Pre-Start", 
+                "Prepare Flasks", 
+                "Fill your flasks/sports bottles with your exact calculated mixture of water, carbs, and sea salt. Take several refreshing sips 15 minutes before setting off.",
+                "brand-orange"
+            );
+
+            // Determine time intervals based on length
+            const intervalsCount = Math.floor(totalTime * 3); // Action every ~20 minutes
+            const minutesPerStep = 20;
+
+            for (let i = 1; i <= intervalsCount; i++) {
+                const totalMinutesPassed = i * minutesPerStep;
+                const hrs = Math.floor(totalMinutesPassed / 60);
+                const mins = totalMinutesPassed % 60;
+                const formattedTime = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+
+                const sipLiters = (totalWater / (totalTime * 3)).toFixed(2); // volume per 20 min sip (approx 100-200ml)
+                const carbIntake = (totalSugar / (totalTime * 3)).toFixed(0); // approx carb amount per 20 mins
+
+                addTimelineCard(
+                    formattedTime,
+                    "Hydration Intake Interval",
+                    `Take deep sips consuming ~${Math.round(sipLiters * 1000)}ml from your flasks. This supplies your system with ${carbIntake}g of carbohydrates.`,
+                    "brand-teal"
+                );
+            }
+
+            // Add completion card
+            addTimelineCard(
+                "End",
+                "Start Post-Run Recovery",
+                "Well done! Begin taking in simple recovery fluids with proteins and additional electrolytes to speed up muscle rebuild.",
+                "slate-500"
+            );
+        }
+
+        function addTimelineCard(time, title, description, colorClass) {
+            const card = document.createElement('div');
+            card.className = "flex items-start gap-4 relative z-10 pl-2";
+            
+            card.innerHTML = `
+                <div class="flex-shrink-0 w-4 h-4 rounded-full border-4 border-slate-900 bg-${colorClass} mt-1.5 ring-2 ring-${colorClass}/20"></div>
+                <div class="bg-brand-dark/40 border border-brand-border/40 rounded-xl p-3.5 flex-grow">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-black uppercase text-${colorClass} tracking-wider">${time}</span>
+                    </div>
+                    <h4 class="text-sm font-bold text-white mb-1">${title}</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">${description}</p>
+                </div>
+            `;
+            timelineContainer.appendChild(card);
+        }
+
+        // Initialize explanations & calculations
+        setRatio('1:1');
+        calculateHrCalculator();
+    </script>
+</body>
+</html>
